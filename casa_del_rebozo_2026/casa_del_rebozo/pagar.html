@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Pagar - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html" class="active">Carrito 🛒</a><a href="iniciar_sesion.html">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Pagar</h2><p class="sub">Revisa tu pedido y elige cómo pagar.</p>
+<div id="msg"></div>
+<div style="display:flex;gap:20px;flex-wrap:wrap;align-items:flex-start">
+<div style="flex:1;min-width:280px;background:#fff;padding:18px;border-radius:12px">
+<h3>Tu pedido</h3>
+<div id="resumen" style="margin-top:12px"></div>
+<div id="total" style="margin-top:12px;border-top:1px solid #eee;padding-top:10px"></div>
+</div>
+<div style="flex:1.2;min-width:280px;background:#fff;padding:18px;border-radius:12px">
+<h3>Datos de envío</h3>
+<label>Nombre completo</label><input id="nombre" placeholder="Ej: Valeria Luis">
+<label>Teléfono / WhatsApp</label><input id="tel" placeholder="Ej: 722 123 4567">
+<label>Dirección</label><input id="dir" placeholder="Calle, número, colonia, San José del Rincón">
+<h3 style="margin-top:20px">Método de pago</h3>
+<div style="display:flex;gap:10px;flex-wrap:wrap;margin-top:10px">
+<button type="button" class="btn-sec" onclick="setMetodo('Tarjeta',this)">💳 Tarjeta</button>
+<button type="button" class="btn-sec" onclick="setMetodo('Transferencia',this)">🏦 Transferencia</button>
+<button type="button" class="btn-sec" onclick="setMetodo('Efectivo',this)">💵 Efectivo al recoger</button>
+</div>
+<div id="box-tarjeta">
+<label>Número de tarjeta</label><input id="num" maxlength="19" placeholder="1234 5678 9012 3456" oninput="this.value=this.value.replace(/[^0-9]/g,'').replace(/(.{4})/g,'$1 ').trim()">
+<div style="display:flex;gap:10px">
+<div style="flex:1"><label>Vencimiento</label><input id="venc" placeholder="MM/AA" maxlength="5"></div>
+<div style="flex:1"><label>CVV</label><input id="cvv" placeholder="123" maxlength="3"></div>
+</div>
+<label>Nombre en la tarjeta</label><input id="nom-tarjeta" placeholder="Como aparece en la tarjeta">
+</div>
+<div id="box-transfer" class="hidden" style="background:#fdf6ec;padding:12px;border-radius:10px;margin-top:12px">
+<p><b>Transfiere a:</b></p>
+<p>CLABE: 0123 4567 8910 1112</p>
+<p>Banco: BBVA</p>
+<p>A nombre de: Casa del Rebozo</p>
+<p style="font-size:13px;color:#666;margin-top:6px">Después de transferir, mándanos tu comprobante por WhatsApp.</p>
+</div>
+<div id="box-efectivo" class="hidden" style="background:#fdf6ec;padding:12px;border-radius:10px;margin-top:12px">
+<p>Pagas en efectivo cuando recojas tu pedido en San José del Rincón.</p>
+<p style="font-size:13px;color:#666">Te avisaremos por WhatsApp cuando esté listo.</p>
+</div>
+<button class="btn" onclick="pagar()">Pagar ahora</button>
+<p style="text-align:center;margin-top:10px"><a href="carrito.html">← Volver al carrito</a></p>
+</div>
+</div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+let metodo='Tarjeta';
+function setMetodo(m,btn){
+  metodo=m;
+  document.querySelectorAll('.btn-sec').forEach(b=>b.style.background='#fff');
+  btn.style.background='#ffdf8e';
+  document.getElementById('box-tarjeta').classList.toggle('hidden', m!=='Tarjeta');
+  document.getElementById('box-transfer').classList.toggle('hidden', m!=='Transferencia');
+  document.getElementById('box-efectivo').classList.toggle('hidden', m!=='Efectivo');
+}
+function cargar(){
+  let c=JSON.parse(localStorage.getItem('carrito')||'[]');
+  if(!c.length){
+    document.getElementById('resumen').innerHTML='<p>Tu carrito está vacío. <a href="catalogo.html">Ir al catálogo</a></p>';
+    document.getElementById('total').innerHTML='';
+    return;
+  }
+  document.getElementById('resumen').innerHTML=c.map(p=>`<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px"><img src="${p.img}" style="width:60px;height:60px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${p.nombre}</b><p style="font-size:13px;color:#666">${p.cant} x $${p.precio}</p></div><b>$${p.precio*p.cant}</b></div>`).join('');
+  let subtotal=c.reduce((s,p)=>s+p.precio*p.cant,0);
+  let envio=50;
+  document.getElementById('total').innerHTML=`<p>Subtotal: $${subtotal}</p><p>Envío: $${envio}</p><h3>Total a pagar: $${subtotal+envio}</h3>`;
+}
+function pagar(){
+  let nombre=document.getElementById('nombre').value.trim();
+  let tel=document.getElementById('tel').value.trim();
+  let dir=document.getElementById('dir').value.trim();
+  let msg=document.getElementById('msg');
+  if(!nombre||!tel||!dir){msg.innerHTML='<div class="alert error">Llena tu nombre, teléfono y dirección.</div>';return;}
+  if(metodo=='Tarjeta'){
+    let num=document.getElementById('num').value.replace(/ /g,'');
+    let venc=document.getElementById('venc').value.trim();
+    let cvv=document.getElementById('cvv').value.trim();
+    if(num.length<16||!venc||cvv.length<3){msg.innerHTML='<div class="alert error">Revisa los datos de tu tarjeta.</div>';return;}
+  }
+  localStorage.removeItem('carrito');
+  msg.innerHTML=`<div class="alert ok">¡Pago exitoso con ${metodo}! Gracias ${nombre}, tu pedido está en camino. Te contactaremos al ${tel}.</div>`;
+  document.getElementById('resumen').innerHTML='<p>✅ Pedido confirmado.</p>';
+  setTimeout(()=>location.href='catalogo.html',3000);
+}
+cargar();
+</script>
+</body>
+</html>

@@ -1,0 +1,40 @@
+
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Restablecer contraseña - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html">Carrito 🛒</a><a href="iniciar_sesion.html">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Restablecer contraseña</h2><p class="sub">Escribe tu correo y tu nueva contraseña.</p>
+<div id="msg"></div>
+<div class="form-box">
+<label>Correo</label><input id="correo" type="email" placeholder="ejemplo@gmail.com">
+<label>Nueva contraseña</label><input id="pass" type="password" placeholder="Mínimo 8 caracteres">
+<label>Repite la nueva contraseña</label><input id="pass2" type="password" placeholder="Repite tu contraseña">
+<button class="btn" onclick="restablecer()">Cambiar contraseña</button>
+<p style="text-align:center;margin-top:8px"><a href="iniciar_sesion.html">← Volver a iniciar sesión</a></p>
+</div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+async function restablecer(){
+  let correo=document.getElementById('correo').value.trim();
+  let pass=document.getElementById('pass').value;
+  let pass2=document.getElementById('pass2').value;
+  let msg=document.getElementById('msg');
+  if(!correo||!pass){msg.innerHTML='<div class="alert error">Llena tu correo y tu nueva contraseña.</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="alert error">La contraseña debe tener mínimo 8 caracteres.</div>';return;}
+  if(pass!==pass2){msg.innerHTML='<div class="alert error">Las contraseñas no coinciden.</div>';return;}
+  let r=await fetch('/api/restablecer',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({correo,pass})});
+  if(r.ok){msg.innerHTML='<div class="alert ok">¡Contraseña cambiada! Ahora inicia sesión.</div>';setTimeout(()=>location.href='iniciar_sesion.html',1000);}
+  else{msg.innerHTML='<div class="alert error">Ese correo no está registrado. Crea una cuenta primero.</div>';}
+}
+</script>
+</body>
+</html>

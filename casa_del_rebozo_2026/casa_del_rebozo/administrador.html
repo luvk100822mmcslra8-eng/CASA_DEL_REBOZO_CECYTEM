@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Administrador - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html">Carrito 🛒</a><a href="iniciar_sesion.html">Iniciar sesión</a><a href="administrador.html" class="active">Administrador</a></nav>
+</header><div class="franja"></div>
+
+<div id="login-admin" style="max-width:420px;margin:40px auto;background:#fff;padding:24px;border-radius:12px;box-shadow:0 2px 10px rgba(0,0,0,.08);text-align:center">
+<h2>administrador</h2>
+<p class="sub">Escribe tu usuario y contraseña para entrar.</p>
+<div id="msg-admin"></div>
+<label style="text-align:left">Nombre de usuario</label>
+<input id="usuario-admin" placeholder="Ej: admin">
+<label style="text-align:left">Contraseña</label>
+<input id="clave-admin" type="password" placeholder="Escribe tu contraseña" onkeydown="if(event.key==='Enter') entrarAdmin()">
+<button class="btn" onclick="entrarAdmin()">Entrar</button>
+<p style="margin-top:12px"><a href="index.html">← Volver a inicio</a></p>
+</div>
+
+<main id="panel-admin" class="hidden">
+<h2>Panel de Administrador</h2><p class="sub">Aquí ves tus productos y tus clientas.</p>
+<button class="btn-sec" onclick="salirAdmin()" style="margin-bottom:16px">Cerrar sesión de administrador</button>
+<div class="stats">
+<div class="stat"><span>Total productos</span><b id="t-prod">0</b></div>
+<div class="stat"><span>Clientes registrados</span><b id="t-cli">0</b></div>
+<div class="stat"><span>Valor de inventario</span><b id="t-val">$0</b></div>
+</div>
+<h3>Agregar producto</h3>
+<div class="form-box" style="max-width:100%">
+<label>Nombre</label><input id="p-nombre" placeholder="Ej: Rebozo rojo">
+<label>Categoría</label><select id="p-cat"><option>Rebozos</option><option>Blusas</option><option>Vestidos</option><option>Accesorios</option><option>Hogar</option></select>
+<label>Precio</label><input id="p-precio" type="number">
+<label>Stock</label><input id="p-stock" type="number" value="1">
+<label>Imagen</label><input id="p-img" placeholder="img/rebozo1.jpg">
+<label>Descripción</label><input id="p-desc" placeholder="Hecho a mano">
+<button class="btn" onclick="agregarProducto()">Agregar producto</button>
+</div>
+<h3 style="margin-top:24px">Productos</h3>
+<table><thead><tr><th>Imagen</th><th>Nombre</th><th>Categoría</th><th>Precio</th><th>Stock</th><th></th></tr></thead><tbody id="tabla-prod"></tbody></table>
+<h3 style="margin-top:24px">Clientas</h3>
+<table><thead><tr><th>Nombre</th><th>Correo</th><th>Teléfono</th><th></th></tr></thead><tbody id="tabla-cli"></tbody></table>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+async function entrarAdmin(){
+  let usuario = document.getElementById('usuario-admin').value.trim();
+  let pass = document.getElementById('clave-admin').value;
+  let r = await fetch('/api/admin-login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({usuario,pass})});
+  if(r.ok){
+    sessionStorage.setItem('adminOK','1');
+    document.getElementById('login-admin').classList.add('hidden');
+    document.getElementById('panel-admin').classList.remove('hidden');
+    cargar();
+  } else {
+    document.getElementById('msg-admin').innerHTML='<div class="alert error">Usuario o contraseña incorrectos.</div>';
+  }
+}
+function salirAdmin(){
+  sessionStorage.removeItem('adminOK');
+  document.getElementById('panel-admin').classList.add('hidden');
+  document.getElementById('login-admin').classList.remove('hidden');
+  document.getElementById('usuario-admin').value='';
+  document.getElementById('clave-admin').value='';
+}
+if(sessionStorage.getItem('adminOK')==='1'){
+  document.getElementById('login-admin').classList.add('hidden');
+  document.getElementById('panel-admin').classList.remove('hidden');
+  cargar();
+}
+async function cargar(){let r=await fetch('/api/datos');let d=await r.json();document.getElementById('t-prod').innerText=d.productos.length;document.getElementById('t-cli').innerText=d.clientes.length;document.getElementById('t-val').innerText='$'+d.productos.reduce((s,p)=>s+p.precio*p.stock,0);document.getElementById('tabla-prod').innerHTML=d.productos.map(p=>`<tr><td><img src="${p.img}" style="width:60px;height:60px;object-fit:cover;border-radius:8px"></td><td>${p.nombre}</td><td>${p.cat}</td><td>$${p.precio}</td><td>${p.stock}</td><td><button class="btn-del" onclick="eliminarProd(${p.id})">Eliminar</button></td></tr>`).join('');document.getElementById('tabla-cli').innerHTML=d.clientes.map(c=>`<tr><td>${c.nombre}</td><td>${c.correo}</td><td>${c.telefono||''}</td><td><button class="btn-del" onclick="eliminarCli(${c.id})">Eliminar</button></td></tr>`).join('')||'<tr><td colspan="4">Sin clientas aún.</td></tr>';}
+async function agregarProducto(){let nombre=document.getElementById('p-nombre').value.trim();let cat=document.getElementById('p-cat').value;let precio=parseFloat(document.getElementById('p-precio').value);let stock=parseInt(document.getElementById('p-stock').value)||0;let img=document.getElementById('p-img').value.trim()||'img/rebozo1.jpg';let desc=document.getElementById('p-desc').value.trim();if(!nombre||!precio){return;}await fetch('/api/productos',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,cat,precio,stock,img,desc})});cargar();}
+async function eliminarProd(id){if(!confirm('¿Eliminar este producto?'))return;await fetch('/api/productos/'+id,{method:'DELETE'});cargar();}
+async function eliminarCli(id){if(!confirm('¿Eliminar esta clienta?'))return;await fetch('/api/clientes/'+id,{method:'DELETE'});cargar();}
+</script>
+</body>
+</html>

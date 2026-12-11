@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Carrito - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html" class="active">Carrito 🛒</a><a href="iniciar_sesion.html">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Tu carrito</h2><p class="sub">Revisa tus piezas antes de comprar.</p>
+<div id="lista"></div>
+<div id="total" style="margin-top:16px"></div>
+<div class="row"><button class="btn" style="flex:1" onclick="comprar()">Ir a pagar</button><button class="btn-sec" style="flex:1" onclick="vaciar()">Vaciar carrito</button></div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+function get(){return JSON.parse(localStorage.getItem('carrito')||'[]');}
+function save(c){localStorage.setItem('carrito',JSON.stringify(c));render();}
+function render(){let c=get();let div=document.getElementById('lista');if(!c.length){div.innerHTML='<p>Tu carrito está vacío. <a href="catalogo.html">Ir al catálogo</a></p>';document.getElementById('total').innerHTML='';return;}div.innerHTML=c.map((p,i)=>`<div style="display:flex;gap:12px;background:#fff;padding:12px;border-radius:12px;margin-bottom:10px;align-items:center"><img src="${p.img}" style="width:80px;height:80px;object-fit:cover;border-radius:8px"><div style="flex:1"><b>${p.nombre}</b><p>$${p.precio} x ${p.cant} = <b>$${p.precio*p.cant}</b></p></div><button onclick="cambiar(${i},1)">+</button><span>${p.cant}</span><button onclick="cambiar(${i},-1)">-</button><button class="btn-del" onclick="quitar(${i})">Eliminar</button></div>`).join('');let t=c.reduce((s,p)=>s+p.precio*p.cant,0);document.getElementById('total').innerHTML=`<h3>Total: $${t}</h3>`;}
+function cambiar(i,d){let c=get();c[i].cant+=d;if(c[i].cant<=0)c.splice(i,1);save(c);}
+function quitar(i){let c=get();c.splice(i,1);save(c);}
+function vaciar(){localStorage.removeItem('carrito');render();}
+function comprar(){if(!get().length){return;}location.href='pagar.html';}
+render();
+</script>
+</body>
+</html>

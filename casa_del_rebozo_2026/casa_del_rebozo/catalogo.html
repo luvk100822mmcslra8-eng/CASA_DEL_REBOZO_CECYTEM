@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Catálogo - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html" class="active">Catálogo</a><a href="carrito.html">Carrito 🛒</a><a href="iniciar_sesion.html">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Catálogo</h2><p class="sub">Encuentra tu pieza favorita.</p>
+<input id="buscador" placeholder="Buscar: rebozo, blusa, vestido..." oninput="filtrar()">
+<div class="filtros" id="filtros">
+<button class="active" onclick="setCat('Todos',this)">Todos</button>
+<button onclick="setCat('Rebozos',this)">Rebozos</button>
+<button onclick="setCat('Blusas',this)">Blusas</button>
+<button onclick="setCat('Vestidos',this)">Vestidos</button>
+<button onclick="setCat('Accesorios',this)">Accesorios</button>
+<button onclick="setCat('Hogar',this)">Hogar</button>
+</div>
+<div class="grid" id="grid"></div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+let todos=[], cat='Todos';
+function addCarrito(p){let c=JSON.parse(localStorage.getItem('carrito')||'[]');let e=c.find(x=>x.id==p.id);if(e)e.cant++;else c.push({...p,cant:1});localStorage.setItem('carrito',JSON.stringify(c));alert('Agregado al carrito');}
+function setCat(c,btn){cat=c;document.querySelectorAll('.filtros button').forEach(b=>b.classList.remove('active'));btn.classList.add('active');filtrar();}
+function filtrar(){let q=document.getElementById('buscador').value.toLowerCase();let f=todos.filter(p=>(cat=='Todos'||p.cat==cat)&&(p.nombre.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q)));document.getElementById('grid').innerHTML=f.map(p=>`<div class="card"><img src="${p.img}"><div class="card-body"><b>${p.nombre}</b><p style="color:#666">${p.cat} - ${p.desc}</p><p>Stock: ${p.stock} | <b>$${p.precio}</b></p><button onclick='addCarrito(${JSON.stringify(p)})'>Agregar al carrito</button></div></div>`).join('')||'<p>No hay productos.</p>';}
+async function cargar(){let r=await fetch('/api/datos');let d=await r.json();todos=d.productos;filtrar();}
+cargar();
+</script>
+</body>
+</html>

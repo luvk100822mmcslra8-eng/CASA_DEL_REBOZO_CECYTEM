@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Crear cuenta - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html">Carrito 🛒</a><a href="iniciar_sesion.html" class="active">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Crear cuenta</h2><p class="sub">Únete a Casa del Rebozo.</p>
+<div id="msg"></div>
+<div class="form-box">
+<label>Nombre completo</label><input id="r-nombre" placeholder="Ej: Valeria Luis">
+<label>Número de teléfono</label><input id="r-tel" type="tel" placeholder="Ej: 722 123 4567">
+<label>Correo</label><input id="r-correo" type="email" placeholder="ejemplo@gmail.com">
+<label>Contraseña</label><input id="r-pass" type="password" placeholder="Mínimo 8 caracteres">
+<label>Repite la contraseña</label><input id="r-pass2" type="password" placeholder="Repite tu contraseña">
+<button class="btn" onclick="registrar()">Crear cuenta</button>
+<p style="text-align:center;margin-top:8px">¿Ya tienes cuenta? <a href="iniciar_sesion.html">Iniciar sesión</a></p>
+</div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+async function registrar(){
+  let nombre=document.getElementById('r-nombre').value.trim();
+  let telefono=document.getElementById('r-tel').value.trim();
+  let correo=document.getElementById('r-correo').value.trim();
+  let pass=document.getElementById('r-pass').value;
+  let pass2=document.getElementById('r-pass2').value;
+  let msg=document.getElementById('msg');
+  if(!nombre||!telefono||!correo||!pass){msg.innerHTML='<div class="alert error">Llena todos los campos: nombre, teléfono, correo y contraseña.</div>';return;}
+  if(pass.length<8){msg.innerHTML='<div class="alert error">La contraseña debe tener mínimo 8 caracteres.</div>';return;}
+  if(pass!==pass2){msg.innerHTML='<div class="alert error">Las contraseñas no coinciden.</div>';return;}
+  let r=await fetch('/api/clientes',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({nombre,correo,telefono,pass})});
+  if(r.ok){msg.innerHTML='<div class="alert ok">¡Cuenta creada! Ahora inicia sesión.</div>';setTimeout(()=>location.href='iniciar_sesion.html',1000);}
+  else{msg.innerHTML='<div class="alert error">No se pudo crear la cuenta. Intenta de nuevo.</div>';}
+}
+</script>
+</body>
+</html>

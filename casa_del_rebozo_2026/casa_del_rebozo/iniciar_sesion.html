@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Iniciar sesión - Casa del Rebozo</title>
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header><h1>Casa del Rebozo</h1><p>Tradición y cultura mazahua</p>
+<nav><a href="index.html">Inicio</a><a href="catalogo.html">Catálogo</a><a href="carrito.html">Carrito 🛒</a><a href="iniciar_sesion.html" class="active">Iniciar sesión</a><a href="administrador.html">Administrador</a></nav>
+</header><div class="franja"></div>
+<main>
+<h2>Iniciar sesión</h2><p class="sub">Bienvenida de nuevo.</p>
+<div id="msg"></div>
+<div class="form-box">
+<label>Correo</label><input id="l-correo" type="email" placeholder="ejemplo@gmail.com">
+<label>Contraseña</label><input id="l-pass" type="password" placeholder="Tu contraseña">
+<button class="btn" onclick="login()">Entrar</button>
+<p style="text-align:center;margin-top:12px"><a href="restablecer_contrasena.html">¿Olvidaste tu contraseña?</a></p>
+<p style="text-align:center;margin-top:8px">¿No tienes cuenta? <a href="crear_cuenta.html">Crear cuenta</a></p>
+</div>
+</main>
+<footer>Casa del Rebozo</footer>
+<script>
+async function login(){
+  let correo=document.getElementById('l-correo').value.trim();
+  let pass=document.getElementById('l-pass').value;
+  if(!correo||!pass){document.getElementById('msg').innerHTML='<div class="alert error">Escribe tu correo y contraseña.</div>';return;}
+  let r=await fetch('/api/login',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({correo,pass})});
+  let d=await r.json();
+  if(r.ok){document.getElementById('msg').innerHTML='<div class="alert ok">¡Hola '+d.nombre+'! Entraste bien.</div>';setTimeout(()=>location.href='catalogo.html',1000);}
+  else{document.getElementById('msg').innerHTML='<div class="alert error">Correo o contraseña incorrectos.</div>';}
+}
+</script>
+</body>
+</html>
